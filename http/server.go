@@ -25,6 +25,7 @@ func (s *HTTPServer) StartServer() error {
 	router.Path("/accounts").Methods("GET").HandlerFunc(s.httpHandlers.HandleGetAllAccounts)
 	router.Path("/accounts/{id}/deposit").Methods("POST").HandlerFunc(s.httpHandlers.HandleDeposit)
 	router.Path("/accounts/{id}/withdraw").Methods("POST").HandlerFunc(s.httpHandlers.HandleWithdraw)
+	router.Path("/accounts/{id}/transactions").Methods("GET").HandlerFunc(s.httpHandlers.HandleGetTransactions)
 
 	if err := http.ListenAndServe(":9091", router); err != nil {
 		if errors.Is(err, http.ErrServerClosed) {

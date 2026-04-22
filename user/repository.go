@@ -1,12 +1,20 @@
 package user
 
-import "sync"
+import (
+	"math/rand"
+	"sync"
+)
 
 type Repository struct {
 	accounts map[int]*Account
 	transactions map[int][]Transaction
-	nextID int
+	// ID int
 	mtx sync.RWMutex
+}
+
+func createID() int {
+	id := rand.Intn(1000)
+	return id
 }
 
 func NewRepository() *Repository {
@@ -20,8 +28,8 @@ func (r *Repository) AddAccount(account *Account)  {
 	r.mtx.Lock()
 	defer r.mtx.Unlock()
 
-	account.Id = r.nextID
-	r.nextID++
+
+	account.Id = createID()
 
 	r.accounts[account.Id] = account
 }
