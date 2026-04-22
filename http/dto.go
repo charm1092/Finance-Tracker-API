@@ -1,6 +1,7 @@
 package http
 
 import (
+	"bank/user"
 	"encoding/json"
 	"errors"
 	"time"
@@ -10,6 +11,12 @@ type TransactionDTO struct {
 	// AccountId int
 	Type string
 	Amount float64
+}
+
+type TransactionsResponseDTO struct {
+	Count int
+	Balance float64
+	Transactions []user.Transaction
 }
 
 type AccountDTO struct {

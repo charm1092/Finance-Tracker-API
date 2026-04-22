@@ -121,7 +121,6 @@ func (h *HTTPHandlers) HandleGetAllAccounts(w http.ResponseWriter, r *http.Reque
 	}
 }
 
-// todo 
 // /accounts/{id}/deposit
 // POST
 // info: JSON in HTTP request body
@@ -270,6 +269,45 @@ func (h *HTTPHandlers) HandleWithdraw(w http.ResponseWriter, r *http.Request)  {
 // /accounts/{id}/transactions
 // GET
 // info: pattern
-// func (h *HTTPHandlers) HandleGetTransactions(w http.ResponseWriter, r *http.Request)  {
-	
-// }
+func (h *HTTPHandlers) HandleGetTransactions(w http.ResponseWriter, r *http.Request)  {
+	idStr := mux.Vars(r)["id"]
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	account, err := h.repo.GetAccountByID(id)
+	if err != nil {
+		errDTO := ErrorDTO{
+			Message: err.Error(),
+			Time: time.Now(),
+		}
+
+		if errors.Is(err, user.ErrAccountNotFound) {
+			http.Error(w, errDTO.ToString(), http.StatusNotFound)
+		} else {
+			http.Error(w, errDTO.ToString(), http.StatusInternalServerError)
+		}
+
+		return
+	}
+
+	listTransactions := h.repo.ListTransactions(id)
+	response := TransactionsResponseDTO{
+		Count: len(listTransactions),
+		Balance: account.Balance,
+		Transactions: listTransactions,
+	}
+
+	b, err := json.MarshalIndent(response, "", "    ")
+	if err != nil {
+		panic(err)
+	}
+
+	w.WriteHeader(http.StatusOK)
+	if _, err := w.Write(b); err != nil {
+		fmt.Println("failed to write http response:", err)
+		return
+	}
+}
